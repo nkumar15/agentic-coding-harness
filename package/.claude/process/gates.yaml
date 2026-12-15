@@ -12,7 +12,7 @@ gates:
     provider_op: change_request_merged
 
   checks_green:
-    description: Global project verification passes: lint, typecheck, tests, builds, and other required repository checks.
+    description: Global project verification passes, including lint, typecheck, tests, builds, and other required repository checks.
     agent: verifier
     on_fail: full-stack-developer
     checks:

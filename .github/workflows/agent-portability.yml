@@ -10,6 +10,10 @@ on:
       - "package/.codex/**"
       - "package/scripts/generate-agent-adapters.py"
       - "package/scripts/validate-agent-portability.py"
+      - ".agents/plugins/marketplace.json"
+      - "plugins/agentic-coding-harness/**"
+      - "scripts/generate-codex-plugin.py"
+      - "scripts/tests/test_codex_plugin.py"
       - ".github/workflows/agent-portability.yml"
   push:
     branches:
@@ -22,6 +26,10 @@ on:
       - "package/.codex/**"
       - "package/scripts/generate-agent-adapters.py"
       - "package/scripts/validate-agent-portability.py"
+      - ".agents/plugins/marketplace.json"
+      - "plugins/agentic-coding-harness/**"
+      - "scripts/generate-codex-plugin.py"
+      - "scripts/tests/test_codex_plugin.py"
       - ".github/workflows/agent-portability.yml"
 
 jobs:
@@ -42,6 +50,12 @@ jobs:
 
       - name: Validate portability
         run: python3 package/scripts/validate-agent-portability.py
+
+      - name: Check generated Codex plugin
+        run: python3 scripts/generate-codex-plugin.py --check
+
+      - name: Test Codex plugin generation
+        run: python3 -m unittest discover -s scripts/tests -p test_codex_plugin.py
 
       - name: Ensure generated adapters are committed
         run: git diff --exit-code
