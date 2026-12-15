@@ -1,0 +1,14 @@
+{
+  "name": "agentic-coding-harness",
+  "description": "Portable Agentic Coding Harness plugins for Claude Code.",
+  "owner": {
+    "name": "Neeraj"
+  },
+  "plugins": [
+    {
+      "name": "agentic-coding-harness",
+      "source": "./plugins/agentic-coding-harness-claude",
+      "description": "Run the shared harness workflows with Claude Code subagents."
+    }
+  ]
+}
