@@ -1,0 +1,20 @@
+{
+  "name": "agentic-coding-harness",
+  "interface": {
+    "displayName": "Portable Agentic Coding Harness"
+  },
+  "plugins": [
+    {
+      "name": "agentic-coding-harness",
+      "source": {
+        "source": "local",
+        "path": "./plugins/agentic-coding-harness"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}
