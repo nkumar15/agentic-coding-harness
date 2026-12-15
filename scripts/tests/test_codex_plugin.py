@@ -2,12 +2,18 @@ import importlib.util
 import json
 import re
 import shutil
+import sys
 import tempfile
 import unittest
 from pathlib import Path
 
 
 ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+from plugin_distribution import files_under, stale_paths
+
+
 SPEC = importlib.util.spec_from_file_location(
     "generate_codex_plugin", ROOT / "scripts/generate-codex-plugin.py"
 )
@@ -47,7 +53,7 @@ class CodexPluginTests(unittest.TestCase):
         for name in processes:
             self.assertTrue((resources / "process" / name).is_file(), name)
 
-        for relative in generator.files_under(resources):
+        for relative in files_under(resources):
             with self.subTest(resource=relative):
                 self.assertEqual(
                     (resources / relative).read_bytes(), (CANONICAL / relative).read_bytes()
@@ -76,14 +82,19 @@ class CodexPluginTests(unittest.TestCase):
     def test_detects_missing_changed_and_unexpected_generated_files(self):
         second = self.temp / "second"
         generator.render(ROOT, second)
-        self.assertEqual(generator.stale_paths(self.rendered, second), [])
+        self.assertEqual(
+            stale_paths(self.rendered, second, generator.MARKETPLACE_PATH, generator.PLUGIN_PATH),
+            [],
+        )
 
         plugin = second / generator.PLUGIN_PATH
         (plugin / "skills/setup/SKILL.md").unlink()
         (plugin / "plugin.json").write_text("{}")
         (plugin / "obsolete.txt").touch()
         self.assertEqual(
-            set(generator.stale_paths(self.rendered, second)),
+            set(stale_paths(
+                self.rendered, second, generator.MARKETPLACE_PATH, generator.PLUGIN_PATH,
+            )),
             {generator.PLUGIN_PATH / name for name in (
                 "skills/setup/SKILL.md", "plugin.json", "obsolete.txt",
             )},
