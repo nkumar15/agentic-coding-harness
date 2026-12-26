@@ -11,9 +11,13 @@ on:
       - "package/scripts/generate-agent-adapters.py"
       - "package/scripts/validate-agent-portability.py"
       - ".agents/plugins/marketplace.json"
+      - ".claude-plugin/marketplace.json"
       - "plugins/agentic-coding-harness/**"
+      - "plugins/agentic-coding-harness-claude/**"
       - "scripts/generate-codex-plugin.py"
-      - "scripts/tests/test_codex_plugin.py"
+      - "scripts/generate-claude-plugin.py"
+      - "scripts/plugin_distribution.py"
+      - "scripts/tests/test_*_plugin.py"
       - ".github/workflows/agent-portability.yml"
   push:
     branches:
@@ -27,9 +31,13 @@ on:
       - "package/scripts/generate-agent-adapters.py"
       - "package/scripts/validate-agent-portability.py"
       - ".agents/plugins/marketplace.json"
+      - ".claude-plugin/marketplace.json"
       - "plugins/agentic-coding-harness/**"
+      - "plugins/agentic-coding-harness-claude/**"
       - "scripts/generate-codex-plugin.py"
-      - "scripts/tests/test_codex_plugin.py"
+      - "scripts/generate-claude-plugin.py"
+      - "scripts/plugin_distribution.py"
+      - "scripts/tests/test_*_plugin.py"
       - ".github/workflows/agent-portability.yml"
 
 jobs:
@@ -54,8 +62,11 @@ jobs:
       - name: Check generated Codex plugin
         run: python3 scripts/generate-codex-plugin.py --check
 
-      - name: Test Codex plugin generation
-        run: python3 -m unittest discover -s scripts/tests -p test_codex_plugin.py
+      - name: Check generated Claude Code plugin
+        run: python3 scripts/generate-claude-plugin.py --check
+
+      - name: Test plugin generation
+        run: python3 -m unittest discover -s scripts/tests -p 'test_*_plugin.py'
 
       - name: Ensure generated adapters are committed
         run: git diff --exit-code

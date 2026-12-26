@@ -8,7 +8,7 @@ Distribute a versioned Claude Code plugin from this repository. It will use the 
 
 ## Inputs and assumptions
 
-- Target the interactive Claude Code CLI. Use `2.1.278` as the first verification baseline. Record the client version that passes the installed workflow smoke test and advertise a minimum version only after it passes the same test.
+- Target the interactive Claude Code CLI. Use `2.1.278` as the first verification baseline. Record the version used for installation and the local protocol smoke test. Establish a support floor after hosted workflow verification.
 - The supported workflows are `feature`, `bug`, `chore`, and `docs`. The supported providers are `local` and `github`. Git and `gh` remain the runtime dependencies of the workflows that use them.
 - The canonical workflow assets are under `package/.agents/`. The existing Codex distribution is built by `scripts/generate-codex-plugin.py`, with its catalog at `.agents/plugins/marketplace.json` and bundle at `plugins/agentic-coding-harness/`. The copy-based installer ships `package/`.
 
@@ -68,7 +68,7 @@ The plugin uses existing project settings and workflow artifacts for project dat
 
 ## Verification strategy
 
-Run the source repository checks below. Add the Claude files, generator, and tests to the repository portability workflow's path filters. Run the two generators' read-only checks and Python tests in CI so packaging can be checked without host credentials. Use the actual CLI validations and installed workflow smoke as release verification. Record results in the implementation PR body.
+Run the source repository checks below. Add the Claude files, generator, and tests to the repository portability workflow's path filters. Run the two generators' read-only checks and Python tests in CI so packaging can be checked without host credentials. First-release verification includes native installation and a local protocol smoke test using the real CLI and simulated model responses. Record the evidence and hosted verification gap in the implementation PR body.
 
 ```bash
 python3 package/scripts/generate-agent-adapters.py
@@ -84,18 +84,18 @@ claude plugin validate --strict plugins/agentic-coding-harness-claude
 | --- | --- |
 | Distribution and drift | Add `scripts/tests/test_claude_plugin.py` using `unittest`. Verify catalog/manifest/version and paths, deterministic regeneration, skill dependency resolution, all workflow and gate role references including `on_fail`, copied resource parity, retained role tool limits, and detection of missing, modified, and unexpected generated files. Verify absence of native generated assets inside `package/`. |
 | Dual marketplace discovery | Put both generated catalogs and bundles in a disposable Git marketplace ref. Register the same ref in isolated Claude Code and Codex profiles. Install each host's package and record `claude plugin list --json`, `codex plugin list --json`, the installed paths, and the host-specific manifest at each path. Check the installed skill and agent inventory with `claude plugin details agentic-coding-harness@agentic-coding-harness`. |
-| Installed Claude workflow and gates | Record `claude --version`. In a separate clean Git worktree, using the native install, run `/agentic-coding-harness:setup` and `/agentic-coding-harness:orchestrate` for a local chore. Configure `sh verify.sh` to emit a fixture marker and the current directory, and fail outside the fixture root. Capture actual tool invocations of the packaged developer, verifier, and reviewer by namespaced ID and the verifier's literal output. Confirm the human stop and resume only after explicit approval in a subsequent skill invocation. On a second work item make the command fail and confirm the workflow stops before review, approval, or completion. Confirm each installed process and its roles resolve. |
-| Effective settings and GitHub | Exercise bundled defaults, a customized project gate override, a missing required gate, an invalid provider, and an unresolved command. On the GitHub fixture use dummy work-item values to render the chosen tracker and change request commands without sending a request. Verify the local fixture invokes no GitHub operation. |
-| Migration, update, and coexistence | In a legacy fixture, save byte snapshots of filled conventions, custom gate commands, provider selection, `CLAUDE.md`, and `AGENTS.md`. Invoke the namespaced setup with legacy files present and check effective paths. Update to a second fixture ref with an incremented manifest version and restart Claude Code. Verify the new version and preserved bytes, and invoke the Codex setup in the same repository to confirm it reads the same settings. Disable Claude Code's plugin and verify the legacy routing files are still available. |
+| Installed Claude skill and verifier | In a separate clean Git worktree, use the native install and invoke `/agentic-coding-harness:orchestrate` with the CLI pointed at a local Messages endpoint. Verify that Claude Code expands the installed plugin root in the skill and verifier and dispatches `agentic-coding-harness:verifier` through the Agent tool. Have the verifier run `sh verify.sh` in a success and a failure fixture. Capture the working directory and command result in both cases. |
+| Migration, update, and coexistence | In a legacy fixture with filled conventions, custom gate commands, provider selection, `CLAUDE.md`, and `AGENTS.md`, update to a second Git fixture ref with an incremented manifest version. Verify the new version and that the repository files are unchanged. Disable the Claude Code plugin and verify the legacy routing files are still available. |
 
 ## Implementation order
 
 1. Add the canonical Claude plugin adapter, manifest and marketplace sources, and deterministic distribution generation and check.
 2. Add Claude-specific setup and orchestration bindings, render the scoped subagents and skill dependencies, and generate the marketplace and bundle.
 3. Add semantic file checks and CI triggers, and run both existing standalone and Codex regression checks.
-4. Validate and install both marketplace entries from the dual-catalog fixture, complete the workflow and migration smoke tests, and document the supported CLI and installation and upgrade procedures.
+4. Validate and install both marketplace entries from the dual-catalog fixture, complete the local protocol and migration smoke tests, and document the tested CLI and installation and upgrade procedures.
 
 ## Open verification items
 
-- Record the lowest Claude Code version that passes the native install and actual subagent smoke tests before establishing a support floor.
-- Capture both hosts' catalog selection with current supported CLIs before publishing a shared marketplace ref.
+- Run a hosted local chore with the installed plugin. Confirm named developer and reviewer dispatch, failure routing, the human approval stop, and resumption after approval.
+- Verify effective project settings through both installed setup skills, including custom and invalid overrides. Use a controlled fixture to verify GitHub provider behavior without contacting a production issue.
+- Record the lowest Claude Code version that passes native installation and the hosted smoke test before establishing a support floor.

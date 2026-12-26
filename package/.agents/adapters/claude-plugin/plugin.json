@@ -1,0 +1,8 @@
+{
+  "name": "agentic-coding-harness",
+  "version": "0.1.0",
+  "description": "Run feature, bug, chore, and documentation workflows with Claude Code subagents.",
+  "author": {
+    "name": "Neeraj"
+  }
+}
