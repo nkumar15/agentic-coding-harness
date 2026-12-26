@@ -1,7 +1,7 @@
 # PRD for the native Claude Code plugin
 
 - [Issue #21](https://github.com/nkumar15/agentic-coding-harness/issues/21)
-- Draft for PRD review.
+- Approved PRD with a first-release verification revision in [PR #27](https://github.com/nkumar15/agentic-coding-harness/pull/27).
 
 ## Overview
 
@@ -51,8 +51,9 @@ Claude Code users currently run the standalone installer to copy the harness int
 ## Verification Requirements
 
 - **Packaging and discovery.** Validate the plugin bundle and catalog with `claude plugin validate` at the paths defined by the architecture. Verify version metadata and installed paths, and check that the existing Codex catalog still resolves the Codex bundle. Add deterministic CI coverage for required components, canonical-source consistency, and stale output.
-- **Installed workflow smoke test.** Install from the marketplace in a supported Claude Code session and open a disposable Git repository with no harness files. Invoke the installed orchestration skill and complete a local work item with a project-specific verification command and explicit human approval. Capture an actual named plugin subagent invocation and the command's working directory and result. Exercise a failed check and a pending manual approval, and confirm the workflow blocks advancement and resumes only after the required condition is met. Check that every workflow and its named roles resolve from the installed bundle. Verify the GitHub provider's chosen operations using a controlled fixture.
-- **Migration and update.** Use a second fixture with filled conventions, custom gate commands, a chosen provider, and existing `CLAUDE.md` and `AGENTS.md` instructions. Migrate and update the plugin, then compare the files and verify the installed skill reads the expected settings. Exercise entry-point selection with legacy files present and verify that the Codex setup can still read the shared project settings.
+- **Installed CLI smoke test.** Install from the marketplace and invoke the packaged orchestration skill in a disposable Git repository. For the first release, use a local Messages endpoint with simulated model responses. Use the actual Claude Code CLI and named verifier subagent to check installed path expansion, dispatch, and execution of a project verification command in the consumer worktree. Capture the working directory and the success and failure results. Check that every workflow and its named roles are present in the installed bundle.
+- **Migration and update.** Use a second fixture with filled conventions, custom gate commands, a chosen provider, and existing `CLAUDE.md` and `AGENTS.md` instructions. Update and disable the installed plugin, check that the project settings and instruction files are preserved, and verify that the legacy entry point is still available.
+- **Hosted workflow follow-up.** The first release accepts the CLI and local protocol evidence above. Live verification remains open for developer and reviewer dispatch, fail-stop routing, human approval and resume, project settings resolution in both clients, and GitHub provider behavior. Record this scope in the development PR.
 - **Maintainer checks.** Run `python3 package/scripts/generate-agent-adapters.py` followed by `python3 package/scripts/validate-agent-portability.py`. Architecture should specify the exact packaging and fixture commands. Record results, the tested Claude Code version, and smoke-test evidence in the development PR body.
 - Automated tests against production GitHub issues, directory approval, and performance benchmarks are outside verification scope.
 
